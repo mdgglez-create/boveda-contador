@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>La Bóveda del Contador - Auditor Solitario</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 25px;
+            padding: 40px;
+            max-width: 800px;
+            width: 100%;
+            box-shadow: 0 30px 70px rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+
+        .sound-toggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2em;
+            transition: transform 0.3s;
+        }
+
+        .sound-toggle:hover {
+            transform: scale(1.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #764ba2;
+            font-size: 1.2em;
+            margin-bottom: 30px;
+            font-style: italic;
+        }
+
+        .section {
+            margin: 30px 0;
+        }
+
+        .input-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 25px;
+            border-radius: 15px;
+            color: white;
+            text-align: center;
+        }
+
+        .input-section h2 {
+            margin-bottom: 15px;
+            font-size: 1.4em;
+        }
+
+        .input-section input {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            margin: 10px 0;
+        }
+
+        .input-section button {
+            background: #f093fb;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: transform 0.3s;
+            margin-top: 10px;
+        }
+
+        .input-section button:hover {
+            transform: scale(1.05);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .story-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 25px;
+            border-radius: 15px;
+            color: white;
+            line-height: 1.8;
+            margin-bottom: 30px;
+        }
+
+        .level-container {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 25px;
+            border-radius: 15px;
+            margin: 20px 0;
+            border-left: 5px solid #667eea;
+        }
+
+        .level-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .level-number {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2em;
+            font-weight: bold;
+        }
+
+        .level-title {
+            color: #667eea;
+            font-size: 1.4em;
+            font-weight: bold;
+        }
+
+        .puzzle-text {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            line-height: 1.6;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f093fb;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(240, 147, 251, 0.4);
+        }
+
+        .input-answer {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            font-size: 1em;
+            margin: 10px 0;
+        }
+
+        .achievement-popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(135deg, #f093fb, #f5af19);
+            color: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            font-size: 1.3em;
+            z-index: 1000;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+            animation: popupAppear 0.5s ease;
+        }
+
+        @keyframes popupAppear {
+            from {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(0.5);
+            }
+            to {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1);
+            }
+        }
+
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            pointer-events: none;
+            animation: fall 3s linear forwards;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .survey-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+
+        .survey-content {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            max-width: 500px;
+            text-align: center;
+        }
+
+        .survey-content h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        .emoticon-group {
+            display: flex;
+            justify-content: space-around;
+            margin: 30px 0;
+            font-size: 2.5em;
+            cursor: pointer;
+        }
+
+        .emoticon-group span {
+            transition: transform 0.3s;
+        }
+
+        .emoticon-group span:hover {
+            transform: scale(1.3);
+        }
+
+        .comment-box {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            margin: 20px 0;
+            min-height: 80px;
+            font-family: inherit;
+        }
+
+        .certificate {
+            background: linear-gradient(135deg, #f093fb, #f5af19);
+            padding: 40px;
+            border-radius: 15px;
+            text-align: center;
+            color: white;
+            margin: 30px 0;
+            border: 3px solid #667eea;
+        }
+
+        .certificate h2 {
+            font-size: 2em;
+            margin-bottom: 20px;
+        }
+
+        .certificate-content {
+            background: white;
+            color: #667eea;
+            padding: 30px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: #ddd;
+            border-radius: 10px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2, #f093fb);
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1500;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 500px;
+            text-align: center;
+        }
+
+        .download-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.1em;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <button class="sound-toggle" id="soundToggle" onclick="toggleSound()">🔊</button>
+
+        <h1>🗝️ LA BÓVEDA DEL CONTADOR</h1>
+        <p class="subtitle">Auditor Solitario - Misión Especial</p>
+
+        <!-- INICIO: Input de nombre -->
+        <div id="introSection" class="section">
+            <div class="input-section">
+                <h2>Bienvenido(a), Auditor(a)</h2>
+                <p style="margin-bottom: 20px; font-size: 1.1em;">
+                    Antes de comenzar tu misión, necesitamos saber tu nombre.
+                </p>
+                <input type="text" id="playerName" placeholder="Tu nombre completo" maxlength="50">
+                <button onclick="startGame()" class="btn-primary">INICIAR MISIÓN 🗝️</button>
+            </div>
+        </div>
+
+        <!-- HISTORIA -->
+        <div id="storySection" class="story-box hidden">
+            <p style="font-size: 1.1em; line-height: 2;">
+                <strong>Eres <span id="displayName"></span>, un(a) auditor(a) forense contratado(a) para resolver el misterio de Fantasma Corp.</strong>
+                <br><br>
+                Una empresa misteriosa desapareció dejando solo registros contables incompletos y llenos de errores. Las autoridades sospechan fraude financiero.
+                <br><br>
+                <strong>Tu misión:</strong> Descifrar los códigos ocultos en los registros contables para encontrar la caja fuerte donde están los documentos que revelarán la verdad.
+                <br><br>
+                ⏰ <strong>ADVERTENCIA:</strong> Tienes 40 minutos antes de que se autodestruyan las pruebas digitales.
+                <br><br>
+                Solo los mejores auditores podrán resolver este caso. ¿Estás listo(a)?
+            </p>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressBar"></div>
+        </div>
+
+        <!-- NIVEL 1 -->
+        <div id="level1" class="level-container hidden">
+            <div class="level-header">
+                <div class="level-number">1</div>
+                <div style="flex: 1;">
+                    <div class="level-title">🏦 El Banco Misterioso</div>
+                    <p style="color: #666;">Dificultad: ⭐☆☆☆☆</p>
+                </div>
+            </div>
+
+            <div class="puzzle-text">
+                <strong>🤔 SITUACIÓN:</strong>
+                <p style="margin-top: 10px;">
+                    La empresa "Dulce Sueño" depositó $8,000 en efectivo al banco. Identifica: ¿Qué tipo de cuenta es BANCOS y en qué lado del DEBE/HABER aumenta?
+                </p>
+            </div>
+
+            <div class="button-group">
+                <button onclick="toggleHint('hint1')" class="btn-secondary">💡 Pista</button>
+                <button onclick="goToLevel(2)" class="btn-primary">Siguiente →</button>
+            </div>
+
+            <div id="hint1" class="puzzle-text hidden" style="background: #fff3cd; border-left: 4px solid #ffc107;">
+                💡 <strong>PISTA:</strong> Bancos es una cuenta de ACTIVO. Las cuentas de ACTIVO aumentan en el DEBE. DEBE tiene 4 letras.
+            </div>
+
+            <input type="text" id="answer1" class="input-answer" placeholder="Respuesta: ">
+            <button onclick="checkAnswer(1, 'DEBE')" class="btn-primary" style="width: 100%;">Verificar Respuesta</button>
+        </div>
+
+        <!-- NIVEL 2 -->
+        <div id="level2" class="level-container hidden">
+            <div class="level-header">
+                <div class="level-number">2</div>
+                <div style="flex: 1;">
+                    <div class="level-title">🛒 La Compra a Crédito</div>
+                    <p style="color: #666;">Dificultad: ⭐⭐☆☆☆</p>
+                </div>
+            </div>
+
+            <div class="puzzle-text">
+                <strong>🛍️ SITUACIÓN:</strong>
+                <p style="margin-top: 10px;">
+                    La empresa compró productos para vender por $12,000, pero NO pagó todavía. Le debe ese dinero al proveedor. ¿En qué lado aumenta PROVEEDORES?
+                </p>
+            </div>
+
+            <div class="button-group">
+                <button onclick="toggleHint('hint2')" class="btn-secondary">💡 Pista</button>
+                <button onclick="goToLevel(3)" class="btn-primary">Siguiente →</button>
+            </div>
+
+            <div id="hint2" class="puzzle-text hidden" style="background: #fff3cd; border-left: 4px solid #ffc107;">
+                💡 <strong>PISTA:</strong> Proveedores es PASIVO. Los PASIVOS aumentan en el HABER. HABER tiene 5 letras.
+            </div>
+
+            <input type="text" id="answer2" class="input-answer" placeholder="Respuesta: ">
+            <button onclick="checkAnswer(2, 'HABER')" class="btn-primary" style="width: 100%;">Verificar Respuesta</button>
+        </div>
+
+        <!-- NIVEL 3 -->
+        <div id="level3" class="level-container hidden">
+            <div class="level-header">
+                <div class="level-number">3</div>
+                <div style="flex: 1;">
+                    <div class="level-title">💵 La Gran Venta</div>
+                    <p style="color: #666;">Dificultad: ⭐⭐⭐☆☆</p>
+                </div>
+            </div>
+
+            <div class="puzzle-text">
+                <strong>💰 SITUACIÓN:</strong>
+                <p style="margin-top: 10px;">
+                    La empresa vendió productos por $15,000 en efectivo.
+                    <br>• CAJA es ACTIVO - aumenta en: ¿DEBE o HABER?
+                    <br>• VENTAS es INGRESO - aumenta en: ¿DEBE o HABER?
+                    <br>Suma las letras de ambas respuestas y réstale 3. Ese es tu dígito.
+                </p>
+            </div>
+
+            <div class="button-group">
+                <button onclick="toggleHint('hint3')" class="btn-secondary">💡 Pista</button>
+                <button onclick="goToLevel(4)" class="btn-primary">Siguiente →</button>
+            </div>
+
+            <div id="hint3" class="puzzle-text hidden" style="background: #fff3cd; border-left: 4px solid #ffc107;">
+                💡 <strong>PISTA:</strong> CAJA (ACTIVO) → DEBE (4 letras). VENTAS (INGRESO) → HABER (5 letras). 4 + 5 = 9. 9 - 3 = 6
+            </div>
+
+            <input type="text" id="answer3" class="input-answer" placeholder="Respuesta: ">
+            <button onclick="checkAnswer(3, '6')" class="btn-primary" style="width: 100%;">Verificar Respuesta</button>
+        </div>
+
+        <!-- NIVEL 4 -->
+        <div id="level4" class="level-container hidden">
+            <div class="level-header">
+                <div class="level-number">4</div>
+                <div style="flex: 1;">
+                    <div class="level-title">⚡ El Gasto de Luz</div>
+                    <p style="color: #666;">Dificultad: ⭐⭐⭐⭐☆</p>
+                </div>
+            </div>
+
+            <div class="puzzle-text">
+                <strong>💡 SITUACIÓN:</strong>
+                <p style="margin-top: 10px;">
+                    La empresa pagó $2,000 por el recibo de luz con dinero del banco.
+                    <br><br>
+                    • GASTO DE LUZ (GASTO) aumenta en el DEBE
+                    <br>• BANCOS (ACTIVO) DISMINUYE, entonces va al HABER
+                    <br><br>
+                    ¿Cuántas cuentas van en el DEBE? Multiplica por 2.
+                </p>
+            </div>
+
+            <div class="button-group">
+                <button onclick="toggleHint('hint4')" class="btn-secondary">💡 Pista</button>
+                <button onclick="showSurvey()" class="btn-primary">Resolver →</button>
+            </div>
+
+            <div id="hint4" class="puzzle-text hidden" style="background: #fff3cd; border-left: 4px solid #ffc107;">
+                💡 <strong>PISTA:</strong> Solo Gasto de Luz va en DEBE. 1 cuenta × 2 = 2
+            </div>
+
+            <input type="text" id="answer4" class="input-answer" placeholder="Respuesta: ">
+            <button onclick="checkAnswer(4, '2')" class="btn-primary" style="width: 100%;">Verificar Respuesta</button>
+        </div>
+
+        <!-- CÓDIGO FINAL -->
+        <div id="finalCode" class="level-container hidden">
+            <h2 style="text-align: center; color: #667eea; margin-bottom: 20px;">🎊 ¡CÓDIGO DESCIFRADO! 🎊</h2>
+
+            <div style="background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 30px; border-radius: 15px; text-align: center; margin: 20px 0;">
+                <p style="font-size: 1.2em; margin-bottom: 20px;">Ingresa el código completo (formato: número-número-número-número)</p>
+                <input type="text" id="fullCode" class="input-answer" placeholder="Ej: 1-5-3-7" style="background: white; color: #667eea;">
+                <button onclick="submitFinalCode()" class="btn-primary" style="width: 100%; margin-top: 20px;">ABRIR LA BÓVEDA 🔓</button>
+            </div>
+        </div>
+
+        <!-- ENCUESTA -->
+        <div id="surveyModal" class="survey-modal hidden">
+            <div class="survey-content">
+                <h2>¿Te divertiste?</h2>
+
+                <div class="emoticon-group">
+                    <span onclick="selectEmoticon('😍', 'muchisimo')">😍</span>
+                    <span onclick="selectEmoticon('😊', 'si')">😊</span>
+                    <span onclick="selectEmoticon('😐', 'regular')">😐</span>
+                    <span onclick="selectEmoticon('😕', 'no')">😕</span>
+                </div>
+
+                <p style="color: #666; margin: 20px 0;">¿Algo que quieras decirnos? (Opcional)</p>
+                <textarea class="comment-box" id="userComment" placeholder="Tu opinión..."></textarea>
+
+                <button onclick="completeSurvey()" class="btn-primary" style="width: 100%; margin-top: 20px;">VER MI CERTIFICADO 🏆</button>
+            </div>
+        </div>
+
+        <!-- CERTIFICADO -->
+        <div id="certificateSection" class="certificate hidden">
+            <h2>🏆 CERTIFICADO DE LOGRO 🏆</h2>
+
+            <div class="certificate-content">
+                <h3 style="font-size: 1.8em; margin-bottom: 20px;">SE OTORGA A:</h3>
+                <p style="font-size: 2em; font-weight: bold; color: #667eea; margin: 20px 0;" id="certName"></p>
+
+                <hr style="border: 1px solid #ccc; margin: 20px 0;">
+
+                <p style="font-size: 1.2em; margin: 20px 0;">
+                    <strong>Por completar exitosamente</strong>
+                    <br>
+                    <strong style="font-size: 1.4em;">LA BÓVEDA DEL CONTADOR</strong>
+                </p>
+
+                <p style="font-size: 1em; margin: 20px 0; color: #666;">
+                    Y demostrar dominio en:
+                    <br>✓ Identificación de cuentas contables
+                    <br>✓ Movimientos DEBE y HABER
+                    <br>✓ Resolución de acertijos contables
+                </p>
+
+                <p style="font-size: 1.3em; font-weight: bold; color: #667eea; margin: 20px 0;">
+                    ESTATUS: 🌟 MAESTRÍA CONTABLE 🌟
+                </p>
+
+                <p style="font-size: 0.9em; color: #999; margin-top: 30px;">
+                    Código descifrado: <strong id="finalCodeDisplay">--</strong>
+                    <br>
+                    Fecha: <span id="currentDate"></span>
+                </p>
+            </div>
+
+            <button onclick="downloadCertificate()" class="download-btn">📥 DESCARGAR CERTIFICADO</button>
+            <button onclick="location.reload()" class="download-btn" style="background: #f093fb; margin-top: 10px;">🔄 JUGAR DE NUEVO</button>
+        </div>
+    </div>
+
+    <script>
+        let playerName = '';
+        let currentLevel = 0;
+        let soundEnabled = true;
+        let selectedEmoticon = '';
+        const correctAnswers = {
+            1: 4,
+            2: 5,
+            3: 6,
+            4: 2
+        };
+        let playerAnswers = {
+            1: null,
+            2: null,
+            3: null,
+            4: null
+        };
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+
+            if (type === 'level-complete') {
+                oscillator.frequency.value = 800;
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.3);
+            } else if (type === 'vault-open') {
+                oscillator.frequency.value = 1200;
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.5);
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('soundToggle').textContent = soundEnabled ? '🔊' : '🔇';
+        }
+
+        function startGame() {
+            playerName = document.getElementById('playerName').value.trim();
+            if (!playerName) {
+                alert('Por favor ingresa tu nombre para comenzar');
+                return;
+            }
+
+            document.getElementById('introSection').classList.add('hidden');
+            document.getElementById('storySection').classList.remove('hidden');
+            document.getElementById('displayName').textContent = playerName;
+
+            setTimeout(() => {
+                goToLevel(1);
+            }, 2000);
+        }
+
+        function goToLevel(level) {
+            document.querySelectorAll('.level-container').forEach(el => el.classList.add('hidden'));
+            document.getElementById('storySection').classList.add('hidden');
+            document.getElementById('level' + level).classList.remove('hidden');
+            document.getElementById('finalCode').classList.add('hidden');
+
+            currentLevel = level;
+            updateProgress();
+
+            if (level <= 4) {
+                document.getElementById('answer' + level).value = playerAnswers[level] || '';
+            }
+        }
+
+        function updateProgress() {
+            const progress = (currentLevel / 5) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+        }
+
+        function checkAnswer(level, correctAnswer) {
+            const input = document.getElementById('answer' + level).value.trim().toUpperCase();
+            
+            if (input === String(correctAnswer)) {
+                playerAnswers[level] = correctAnswer;
+                showAchievement(level);
+                playSound('level-complete');
+            } else {
+                alert('Respuesta incorrecta. Intenta de nuevo o pide una pista.');
+            }
+        }
+
+        function showAchievement(level) {
+            const messages = {
+                1: '¡Excelente! Has demostrado dominio de las cuentas de Activo. 🎊',
+                2: '¡Impresionante! Los Pasivos no tienen secretos para ti. 🔥',
+                3: '¡Magistral! Dominas los Ingresos como un experto. 💎',
+                4: '¡HAZAÑA LOGRADA! Has descubierto el fraude. 🎉'
+            };
+
+            const popup = document.createElement('div');
+            popup.className = 'achievement-popup';
+            popup.textContent = messages[level];
+            document.body.appendChild(popup);
+
+            setTimeout(() => {
+                popup.remove();
+                if (level < 4) {
+                    goToLevel(level + 1);
+                } else {
+                    showFinalCode();
+                }
+            }, 2000);
+
+            createConfetti();
+        }
+
+        function createConfetti() {
+            for (let i = 0; i < 50; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + '%';
+                confetti.style.backgroundColor = ['#667eea', '#764ba2', '#f093fb', '#f5af19'][Math.floor(Math.random() * 4)];
+                confetti.style.animationDelay = Math.random() * 0.5 + 's';
+                document.body.appendChild(confetti);
+
+                setTimeout(() => confetti.remove(), 3000);
+            }
+        }
+
+        function showFinalCode() {
+            document.querySelectorAll('.level-container').forEach(el => el.classList.add('hidden'));
+            document.getElementById('finalCode').classList.remove('hidden');
+            updateProgress();
+        }
+
+        function submitFinalCode() {
+            const input = document.getElementById('fullCode').value.trim();
+            const correctCode = '4-5-6-2';
+
+            if (input === correctCode) {
+                playSound('vault-open');
+                createConfetti();
+                showSurvey();
+            } else {
+                alert('Código incorrecto. Los dígitos son: ' + correctAnswers[1] + '-' + correctAnswers[2] + '-' + correctAnswers[3] + '-' + correctAnswers[4]);
+            }
+        }
+
+        
